@@ -4,6 +4,10 @@
 
 RootLine is an interactive numerical methods lab for finding roots of engineering equations. Run several solvers on the same problem, compare their accuracy and iteration counts, and replay the individual steps. Use the experiment screens to see how convergence changes with the starting guess or with the equation’s inputs.
 
+[Open the live RootLine app](https://frontend-snowy-eight-25.vercel.app/)
+
+Choose **Sign in** and use the username `rootline` with the demo password provided by the team.
+
 ![RootLine Solve screen with a Colebrook–White run, six solver results, and a convergence chart](docs/screenshots/solve.png)
 
 ## Project scope
@@ -31,6 +35,13 @@ RootLine compares numerical solvers on the same engineering problem using a cons
 | **Learn** | Read the update formula for each solver and replay a worked example. |
 
 ### Screen previews
+
+<details>
+<summary>Mobile Solve preview</summary>
+
+![RootLine at a 390-pixel mobile viewport showing the solver controls and convergence chart](docs/screenshots/mobile-solve.png)
+
+</details>
 
 <details>
 <summary>Solver replay</summary>
@@ -121,6 +132,8 @@ Open [RootLine](http://localhost:5173) to use the app or [FastAPI’s interactiv
 
 ## Architecture and API
 
+The production deployment serves React and FastAPI through Vercel on one domain. Saved runs are stored in Neon Postgres. Local development uses SQLite by default.
+
 ```mermaid
 flowchart LR
     Browser["React interface"] -->|"JSON requests and CSV downloads"| API["FastAPI"]
@@ -181,7 +194,7 @@ Build the React frontend and serve it over HTTPS on the same origin as FastAPI. 
 
 Forward the browser’s `Authorization` header to FastAPI. The shared login grants invited users access to the solver, saved runs, exports, and deletion. Leave both access variables unset for local development without sign-in.
 
-After deploying, open the app, sign in, run a comparison, and reload **History** to verify that the run was saved. A new deployment starts with an empty history unless you move an existing database to the configured path.
+After deploying, sign in, run a comparison, and reload **History** to verify the run was saved. Redeployments connected to the same persistent database retain History.
 
 ### Vercel Hobby demo
 
@@ -199,6 +212,8 @@ npm.cmd --prefix frontend run build
 
 The production build writes assets to `frontend/dist`.
 
+All six screens were checked at viewport widths of 320, 360, 390, and 768 pixels with touch input. Wide result tables scroll inside their own panels.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -206,7 +221,7 @@ The production build writes assets to `frontend/dist`.
 | The page opens but equations fail to load | Confirm FastAPI is running on port 8000. Open `http://127.0.0.1:8000/api/equations` to check the backend directly. |
 | The app keeps asking you to sign in | Check the deployed username and password, and confirm that your proxy forwards `Authorization`. |
 | A solver does not converge | Open its iteration log and check the bracket or starting guesses. Use **Sensitivity** to see how another guess affects the result. |
-| Saved runs disappear after deployment | Check that `LAB_DB_PATH` points to the persistent disk and that the backend can write to it. |
+| Saved runs disappear after deployment | Check that Production has `DATABASE_URL` set and that the new deployment connects to the same Postgres database. For SQLite hosting, check that `LAB_DB_PATH` points to a writable persistent disk. |
 
 ## Documentation
 
