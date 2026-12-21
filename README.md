@@ -1,10 +1,20 @@
-# Numerical Methods Lab
+# RootLine
 
-A local lab application for comparing root-finding methods on four engineering equations. See the [PRD](docs/PRD.md), [SRS](docs/SRS.md), [architecture and API](docs/ARCHITECTURE.md), and [user guide](docs/USER-GUIDE.md).
+RootLine is an interactive numerical methods lab for finding roots of four engineering equations: Colebrook–White, Kepler, van der Waals, and Manning. Compare how quickly solvers converge, replay their iterations, and see how starting guesses and equation parameters affect the results.
 
-## Run on Windows
+## Features
 
-Open two PowerShell terminals at the repository root. In the first terminal, install and start the backend.
+- Compare six root-finding methods using convergence plots, iteration tables, and a reference root.
+- Explore common Newton–Raphson failures, test sensitivity to starting guesses, and sweep equation parameters.
+- Save and compare runs, export tables as CSV, and download plots as PNG.
+
+**Built with** React, Vite, Chart.js, FastAPI, and SQLite.
+
+## Run locally on Windows
+
+Install Python and Node.js with npm. Open two PowerShell terminals in the project folder.
+
+**Terminal 1 — Backend**
 
 ```powershell
 python -m venv .venv
@@ -12,26 +22,31 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload
 ```
 
-In the second terminal, start the frontend.
+**Terminal 2 — Frontend**
 
 ```powershell
-cd frontend
-npm.cmd ci
-npm.cmd run dev
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev
 ```
 
-Open [the lab interface](http://localhost:5173) or [the API documentation](http://127.0.0.1:8000/docs). The backend creates `backend/lab.sqlite3` when it starts. Set `LAB_DB_PATH` to use a separate SQLite file.
+[Open RootLine](http://localhost:5173) · [API docs](http://127.0.0.1:8000/docs)
 
-## Private deployment access
+## Private deployment
 
-Set `ROOTLINE_ACCESS_PASSWORD` to a strong shared password in the host's backend secrets before starting FastAPI. Set `ROOTLINE_ACCESS_USERNAME` to override the default username `rootline`. Use HTTPS and forward the browser's `Authorization` header through the same-origin `/api` proxy. Visitors can select **Sign in** to open their browser's login prompt.
+Serve the built frontend and FastAPI under the same HTTPS origin. Set `ROOTLINE_ACCESS_PASSWORD` as a backend secret to enable shared sign-in. The default username is `rootline`. Set `ROOTLINE_ACCESS_USERNAME` to change it. Set `LAB_DB_PATH` to a SQLite file on persistent storage to keep saved runs across deployments.
 
-The shared login gives invited users access to the solver, saved runs, CSV downloads, and history deletion. Changing the password and restarting the backend revokes the old credentials. Leave both variables unset for open local development.
-
-## Verify
+## Tests and build
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest backend
 npm.cmd --prefix frontend run build
 ```
+
+## Documentation
+
+[User guide](docs/USER-GUIDE.md) · [Architecture and API](docs/ARCHITECTURE.md) · [PRD](docs/PRD.md) · [SRS](docs/SRS.md)
+
+## Team
+
+Abdul Wahab · Tahir Hameed · Umair Latif
