@@ -185,7 +185,9 @@ After deploying, open the app, sign in, run a comparison, and reload **History**
 
 ### Vercel Hobby demo
 
-Import the repository root as a Vercel Services project. The root `vercel.json` deploys Vite and FastAPI together and routes `/api` to the backend. In the Vercel project settings, set `LAB_DB_PATH=/tmp/rootline.sqlite3` for a temporary demo database and set `ROOTLINE_ACCESS_PASSWORD` as a server-side secret to require sign-in. Each function instance has its own temporary SQLite file. Saved runs may disappear when the instance stops or the next request reaches a different instance.
+Import the repository root as a Vercel Services project. The root `vercel.json` deploys Vite and FastAPI together and routes `/api` to the backend. Set `ROOTLINE_ACCESS_PASSWORD` as a server-side secret to require sign-in.
+
+For persistent History, connect a PostgreSQL database such as Neon to the Vercel project. Set `DATABASE_URL` to its pooled connection URL in the Production environment and redeploy. FastAPI creates the tables on startup. Local development defaults to SQLite. Setting `LAB_DB_PATH=/tmp/rootline.sqlite3` without `DATABASE_URL` provides temporary demo storage. Existing SQLite runs stay in their original database when you connect Postgres.
 
 ## Tests and production build
 

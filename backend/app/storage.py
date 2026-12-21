@@ -2,7 +2,8 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import delete, ForeignKey, JSON, String, URL, create_engine, event, select
+from sqlalchemy import delete, ForeignKey, JSON, String, URL, create_engine, event, select, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
 from .equations import CATALOG
@@ -51,21 +52,40 @@ class IterationLog(Base):
     values: Mapped[dict] = mapped_column(JSON)
 
 
-def create_database(path=None):
+def database_url(path=None):
+    postgres = os.environ.get("DATABASE_URL") if path is None else None
+    if postgres:
+        url = make_url(postgres)
+        if url.drivername not in {"postgres", "postgresql", "postgresql+psycopg"}:
+            raise ValueError("DATABASE_URL must be a PostgreSQL connection URL.")
+        return url.set(drivername="postgresql+psycopg")
     database = path or os.environ.get("LAB_DB_PATH") or Path(__file__).resolve().parents[1] / "lab.sqlite3"
-    engine = create_engine(URL.create("sqlite", database=str(database)))
+    return URL.create("sqlite", database=str(database))
 
-    @event.listens_for(engine, "connect")
-    def enable_foreign_keys(connection, _):
-        connection.execute("PRAGMA foreign_keys = ON")
 
-    Base.metadata.create_all(engine)
-    with Session(engine) as session, session.begin():
+def create_database(path=None):
+    url = database_url(path)
+    if url.get_backend_name() == "postgresql":
+        engine = create_engine(url, pool_pre_ping=True, pool_size=2, max_overflow=2)
+    else:
+        engine = create_engine(url)
+        event.listen(engine, "connect", enable_sqlite_foreign_keys)
+
+    with engine.begin() as connection, Session(bind=connection) as session:
+        if connection.dialect.name == "postgresql":
+            # Serialize schema setup across serverless instances starting together.
+            connection.execute(text("SELECT pg_advisory_xact_lock(231321, 106)"))
+        Base.metadata.create_all(connection)
         for key, definition in CATALOG.items():
             session.merge(Equation(id=key, definition=definition))
         for key, name in METHODS.items():
             session.merge(Method(id=key, name=name))
+        session.flush()
     return engine
+
+
+def enable_sqlite_foreign_keys(connection, _):
+    connection.execute("PRAGMA foreign_keys = ON")
 
 
 def serialize(run, include_results=False):
