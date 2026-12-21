@@ -12,6 +12,11 @@ function tooltipLabel({ dataset, raw }) {
     : dataset.label + ' · ' + value + ' · x = ' + format(raw.estimate)
 }
 
+function logarithmicTick(value) {
+  const number = Number(value)
+  return number < 0.0001 || number >= 1e6 ? number.toExponential(0) : format(number)
+}
+
 export function Plot({ datasets, xTitle, yTitle, logarithmicX = false, logarithmicY = false }) {
   const chartRef = useRef(null)
   const theme = getComputedStyle(document.documentElement)
@@ -24,7 +29,7 @@ export function Plot({ datasets, xTitle, yTitle, logarithmicX = false, logarithm
       type: logarithmic ? 'logarithmic' : 'linear',
       title: { display: true, text: title, color: textColor },
       ticks: logarithmic
-        ? { color: textColor, maxTicksLimit: tickLimit, callback: (value) => format(Number(value)) }
+        ? { color: textColor, maxTicksLimit: tickLimit, callback: logarithmicTick }
         : { color: textColor, precision: title === 'Iteration' ? 0 : undefined },
     }
   }
@@ -59,7 +64,7 @@ export function Plot({ datasets, xTitle, yTitle, logarithmicX = false, logarithm
           interaction: { mode: 'nearest', intersect: false },
           plugins: {
             tooltip: { callbacks: { label: tooltipLabel } },
-            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16, color: textColor } },
+            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 10, color: textColor } },
           },
           scales: { x: axis(xTitle, logarithmicX, 7), y: axis(yTitle, logarithmicY, 8) },
         }}

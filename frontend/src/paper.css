@@ -17,3 +17,32 @@ input,select,input[type=number]{background:var(--sheet);color:var(--ink);border:
 .converged-step{outline:1px solid var(--border);outline-offset:-1px;background:var(--paper)}
 .bracket-editor{width:100%;touch-action:none}.bracket-editor [role=slider]{cursor:ew-resize}.sentence small{display:block;font-size:12px;line-height:1.5}.table-wrap tbody tr{height:36px}.table-wrap td{white-space:nowrap} .checks label{min-height:40px}.replay svg{width:100%}@media(prefers-reduced-motion:no-preference){.brand img{animation:rootline-appear .9s ease-out}@keyframes rootline-appear{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}
 .equation-picker[hidden],.demo-workspace .controls{display:none}.demo-workspace{display:block}
+
+@media (max-width: 840px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .controls { border-right: 0; border-bottom: 2px solid var(--danger); }
+  .brand-row { gap: 4px; }
+  .brand-row nav { order: 3; width: 100%; }
+  .brand-row nav[data-open=false] { display: none; }
+  .brand-row nav[data-open=true] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .brand-row nav button { padding-inline: 4px; white-space: normal; }
+  .menu-button { display: inline-block; }
+  .menu-button, .theme, .brand-row nav button, .sheet-tabs button,
+  .checks label, .experiment-form button, .card-heading .button { min-height: 44px; }
+  .card-heading .button { display: inline-flex; align-items: center; }
+  input[type=number], input[type=search], select { min-height: 44px; font-size: 16px; }
+  .sentence input { max-width: 100%; font-size: 16px; }
+  .brand { font-size: 19px; gap: 8px; }
+  .table-wrap { max-width: 100%; overscroll-behavior-inline: contain; }
+  .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .answer small { flex-basis: 100%; }
+  .answer strong { font-size: clamp(1.35rem, 7vw, 2.125rem); margin-right: 0; overflow-wrap: anywhere; }
+  .answer label { margin-left: 0; }
+}
+
+@media (max-width: 380px) {
+  .brand-row .theme, .brand-row .menu-button { padding-inline: 8px; }
+  .equation-description { min-width: 0; }
+  .equation-description strong { overflow-wrap: anywhere; }
+  .sheet-tabs { gap: 5px; }
+}
