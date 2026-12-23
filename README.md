@@ -225,6 +225,8 @@ All six screens were checked at viewport widths of 320, 360, 390, and 768 pixels
 
 ## Documentation
 
+[Project report (Word)](docs/RootLine-Project-Report.docx)
+
 [User guide](docs/USER-GUIDE.md) · [Architecture and API](docs/ARCHITECTURE.md) · [PRD](docs/PRD.md) · [SRS](docs/SRS.md)
 
 ## Team
